@@ -125,7 +125,8 @@ Open the extension tab either by clicking or by using the keyboard shortcut (`Ct
 
 Create a new file in folder `src` and give it a name (e.g. `getting_started.jl`) with `.jl` as the suffix.
 Paste the following example code 
-```julia
+
+```jl
 # add all imports
 using HerbSearch, HerbSpecification, HerbInterpret, HerbGrammar
 
