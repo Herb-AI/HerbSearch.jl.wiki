@@ -20,23 +20,14 @@ winget install julia -s msstore
 If `winget` is not installed install it by checking this link (https://phoenixnap.com/kb/install-winget)
 
 ### Check julia installation
-Open a command prompt/terminal and run `julia`
-You should see something similar to this
-```sh
-$ julia
-               _
-   _       _ _(_)_     |  Documentation: https://docs.julialang.org
-  (_)     | (_) (_)    |
-   _ _   _| |_  __ _   |  Type "?" for help, "]?" for Pkg help.
-  | | | | | | |/ _` |  |
-  | | |_| | | | (_| |  |  Version 1.10.2 (2024-03-01)
- _/ |\__'_|_|_|\__'_|  |  Official https://julialang.org/ release
-|__/                   |
+Open a command prompt/terminal and run `julia`.
 
-julia> 
-```
+You should see something similar to this:
 
-As far as I know the latest stable release is `1.10`.
+![image](https://github.com/Herb-AI/HerbSearch.jl/assets/35890341/f2c31c19-27ab-4426-be8f-457b4ed628e9)
+
+
+As far as I know, the latest stable release is `1.10` and you will have that too.
 
 ### Julia REPL
 What you see right now on the screen is called the Julia REPL (Read print evaluat. This is similar to `ghci` from haskell and similar to `node`'s REPLE too.
@@ -92,9 +83,17 @@ Thus, the setup will be a bit different from what you see in other programming l
 1. First navigate to the home folder of your operating system. On Linux, this is just `cd ~`. On Windows open `cmd` and type `cd %userprofile%` (This will navigate to `C:/Users/your_username`). Alternatively, if using `PowerShell` simply type `cd ~`.
 2. type `cd .julia` to navigate the folder where julia keeps the installation things
 3. type `julia` to enter the JULIA REPL. From here we will be able to also install the repositories
-4. type `]` to enter the _"Package Mode"_ of julia. From here  we can install packages and things related to that. Your `REPL` should now change to show
-```sh
-(@v1.10) pkg> 
-``` 
-5. To see what can we do from here `?` is again helpful. Try to read through the output just to get an idea of what options are available.
+4. type `]` to enter the _"Package Mode"_ of julia. From here, we can install packages and tasks related to dependency management. After typing `]` the `REPL` should now look like this
+
+![image](https://github.com/Herb-AI/HerbSearch.jl/assets/35890341/63bfce83-fc93-49a0-a1c6-e00cfe42109f)
+
+Notice that the ${\color{blue}blue}$ color on the left. This indicates that we are in the _"Package Mode"_ shell where we do not write code but run commands to manage dependencies or install packages.
+
+5. To see what can we do from here, `?` is again helpful. Try to read through the output just to get an idea of what options are available.
 6. type `dev HerbSearch` Since we want to clone a package for local development we will use the `dev` or `develop` command.
+7. After a lot of packages are installed, you can run `st` (short for status) to see that `HerbSearch` was installed.
+
+The output should look similar to this:
+
+![image](https://github.com/Herb-AI/HerbSearch.jl/assets/35890341/100a1984-d462-45e4-a785-2fab58b94842)
+
