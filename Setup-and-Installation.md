@@ -90,10 +90,79 @@ Thus, the setup will be a bit different from what you see in other programming l
 Notice that the ${\color{blue}blue}$ color on the left. This indicates that we are in the _"Package Mode"_ shell where we do not write code but run commands to manage dependencies or install packages.
 
 5. To see what can we do from here, `?` is again helpful. Try to read through the output just to get an idea of what options are available.
-6. type `dev HerbSearch` Since we want to clone a package for local development we will use the `dev` or `develop` command.
-7. After a lot of packages are installed, you can run `st` (short for status) to see that `HerbSearch` was installed.
+6. type `dev HerbSearch` Since we want to clone a package for local development we will use the `dev` or `develop` command. This will clone the package from _Github_ and store the repository in the `~/.julia/dev` folder.
+7. After a lot of packages are installed, you can run `st` (short for status) to see that `HerbSearch` was successfully installed.
 
 The output should look similar to this:
 
 ![image](https://github.com/Herb-AI/HerbSearch.jl/assets/35890341/100a1984-d462-45e4-a785-2fab58b94842)
+8. Exit the terminal (Ctrl+D) and check that a new folder `dev` appeared using `ls` (Linux) or `dir` (Windows)
+9. Navigate to that folder `cd dev`. This is the folder where the `HerbSearch` package was cloned and where we are going to _develop_ our code. If we need to modify the code from other published packages such as `HerbData` we would have to `dev` the package locally to change it (e.g. `dev HerbData`)
 
+### 3. Setup IDE (VSCode)
+
+Hopefully, everything has gone smoothly so far 😅. Let's setup our IDE to start coding.
+
+Unfortunately, there is no nice JetBrains IDE for Julia like Intellij, Pycharm, etc. There is a vscode extension that is actively developed that works quite well. However, it is sometimes unstable and might crash from time to time (especially if you are on windows). 
+[This](https://github.com/julia-vscode/julia-vscode) is the extension that we will use.
+
+If you do not want to use VsCode and want to use vim 😉  check [this](https://github.com/JuliaEditorSupport/julia-vim) link
+
+#### 1. Open VsCode 
+
+Assuming `vs-code` is installed on the system and that you have your terminal still open in the `~/.julia/dev` folder you can simply type
+```
+$ code . 
+```
+to open the folder in vscode.
+
+#### 2. Install Julia extension
+Open the extension tab either by clicking or by using the keyboard shortcut (`Ctrl+Shift+X`) and search for `julia` and install the first extension.
+![image](https://github.com/Herb-AI/HerbSearch.jl/assets/35890341/9b579893-7637-4f86-900f-4ac46b0e9252)
+
+
+#### 3. Run some example code 
+
+Create a new file in folder `src` and give it a name (e.g. `getting_started.jl`) with `.jl` as the suffix.
+Paste the following example code 
+```julia
+# add all imports
+using HerbSearch, HerbSpecification, HerbInterpret, HerbGrammar
+
+# define our very simple context-free grammar
+# Can add and multiply an input variable x or the integers 1,2.
+g = @cfgrammar begin
+    Number = |(1:2)
+    Number = x
+    Number = Number + Number
+    Number = Number * Number
+end
+
+# create a problem with 5 examples by using the function f(x) = 2x + 1
+problem = Problem([IOExample(Dict(:x => x), 2x+1) for x ∈ 1:5])
+iterator = BFSIterator(g, :Number, max_depth=5)
+
+# the solution found is a program from the arithmetic grammar above that will pass all examples
+solution, flag = synth(problem, iterator)
+program = rulenode2expr(solution, g) # should yield 2*6 +1 
+
+println("Found program is: ", program)
+println("This program should be equiavalent to the function 2x + 1")
+
+# here we can evaluate our program on with input x = 6
+input = 6
+output = execute_on_input(SymbolTable(g), program, Dict(:x => input)) 
+```
+
+To run either click on the _Run_ button in the top right side of the screen and choose `Julia: Execute Activa file in REPL` or press `ALT+Enter`
+This will create a window that will spawn the Julia REPL and evaluate the code.
+
+This will *not* work because by default vscode chooses the Julia _environment_ `1.10` to run the code (Think about python virtualenv).
+We want to run the code in the environment of `HerbSearch`. To do that we need to tell vscode to switch to the right environment.
+
+Open the command palette by typing Ctrl+Shift+P and type `change environment`
+![image](https://github.com/Herb-AI/HerbSearch.jl/assets/35890341/2d0a26d3-e6c6-4192-ad69-988911ae6722)
+
+Now `Pick a folder` -> `HerbSearch`
+
+Try again to run the code and it should work now.
