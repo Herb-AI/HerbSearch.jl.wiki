@@ -85,11 +85,11 @@ search:  ] [ = $ ; ( @ { " ) ? . } ⊽ ⊼ ⊻ ⊋ ⊊ ⊉ ⊈ ⊇ ⊆ ≥ ≤ �
 
 ### 2. Clone and install projects
 
-Usually in julia one would create a script file (something like `file.jl`) and write his code there. However, we will be working on packages that other people can use. Think about `pip` packages or `npm` packages. 
+Usually, in Julia one would create a script file (something like `file.jl`) and write his code there. However, we will be working on packages that other people can use. Think about `pip` packages or `npm` packages. 
 
 Thus, the setup will be a bit different from what you see in other programming languages.
 
-1. First navigate to the home folder of your operating system. On Linux this is just `cd ~`. On Windows open `cmd` and type `cd %userprofile%` (This will navigate to `C:/Users/your_username`).
+1. First navigate to the home folder of your operating system. On Linux, this is just `cd ~`. On Windows open `cmd` and type `cd %userprofile%` (This will navigate to `C:/Users/your_username`). Alternatively, if using `PowerShell` simply type `cd ~`.
 2. type `cd .julia` to navigate the folder where julia keeps the installation things
 3. type `julia` to enter the JULIA REPL. From here we will be able to also install the repositories
 4. type `]` to enter the _"Package Mode"_ of julia. From here  we can install packages and things related to that. Your `REPL` should now change to show
