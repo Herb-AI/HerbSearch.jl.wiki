@@ -17,6 +17,8 @@ Put this command in Powershell.
 winget install julia -s msstore
 ```
 
+If `winget` is not installed install it by checking this link (https://phoenixnap.com/kb/install-winget)
+
 ### Check julia installation
 Open a command prompt/terminal and run `julia`
 You should see something similar to this
