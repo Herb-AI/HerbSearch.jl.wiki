@@ -1,11 +1,11 @@
 ## 1. Install Julia
 
-First of all, we need to install julia before we proceed.
-Head over the julia downloads [page](https://julialang.org/downloads/) and follow the instructions.
+First of all, we need to install Julia before we proceed.
+Head over the Julia downloads [page](https://julialang.org/downloads/) and follow the instructions.
 
 ### Linux & MacOS
 
-Simply paste this into a terminal :)
+Have a look at the installation page for your distro or simply paste this into a terminal. 
 ```sh
 curl -fsSL https://install.julialang.org | sh
 ```
