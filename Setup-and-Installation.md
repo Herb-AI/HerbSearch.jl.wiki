@@ -26,11 +26,10 @@ You should see something similar to this:
 
 ![image](https://github.com/Herb-AI/HerbSearch.jl/assets/35890341/f2c31c19-27ab-4426-be8f-457b4ed628e9)
 
-
-As far as I know, the latest stable release is `1.10` and you will have that too.
+You will see the start-up message above, including the version number. At the time of writing, this is `1.10.2`. You will likely see the latest stable release, [listed on the Julia organization's website](https://julialang.org/downloads/#current_stable_release).
 
 ### Julia REPL
-What you see right now on the screen is called the Julia REPL (Read print evaluat. This is similar to `ghci` from haskell and similar to `node`'s REPLE too.
+What you see right now on the screen is called the Julia REPL (**R**ead–**E**val–**P**rint **L**oop). This is similar to `ghci` from haskell and similar to `node`'s REPL too.
 
 Let's try some simple things. Only type the part after `julia>` without the comment (the part after `#`)
 ```julia
@@ -53,9 +52,9 @@ julia> for x in 1:10        # for loop in julia
 10
 
 ```
-Now that `julia` hopefully works let's clone the repositories. To exit julia use `Ctrl+D` or simply type `exit()`.
+Now that `julia` hopefully works, let's clone the repositories. To exit `julia` use `Ctrl+D` or simply type `exit()`.
 
-Typing `?` opens a help menu for what can the `REPL` do.
+Typing `?` opens a help menu for what the `REPL` can do.
 ```sh
 help?> 
 search:  ] [ = $ ; ( @ { " ) ? . } ⊽ ⊼ ⊻ ⊋ ⊊ ⊉ ⊈ ⊇ ⊆ ≥ ≤ ≢ ≡ ≠ ≉ ≈ ∪ ∩ ∜ ∛ √ ∘ ∌ ∋ ∉ ∈ ℯ π ÷ ~ | ^ \ > < : / - + * ' & % ! && if :: as
@@ -68,7 +67,7 @@ search:  ] [ = $ ; ( @ { " ) ? . } ⊽ ⊼ ⊻ ⊋ ⊊ ⊉ ⊈ ⊇ ⊆ ≥ ≤ �
 
   https://julialang.org/learning/
 
-  For help on a specific function or macro, type ? followed by its name, e.g. ?cos, or ?@time, and press enter. Type ; to enter shell
+  For help on a specific function or macro, type `?` followed by its name, e.g. ?cos, or ?@time, and press enter. Type ; to enter shell
   mode, ] to enter package mode.
 
   To exit the interactive session, type CTRL-D (press the control key together with the d key), or type exit(). <- Useful in case you forget how to exit :)
