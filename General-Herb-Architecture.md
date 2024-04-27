@@ -299,7 +299,7 @@ The `RuleName` does not neccesarily need to start with a capital case, it can be
 
 The `HerbGrammar` package also allows for the creation of _constraints_ that can be enforced in the grammar. I am not knowledgable enough to talk about them. I will leave to other contributors to better explain this concepts. 
 
-## 2. HerbCore
+# 2. HerbCore
 
 Looking at the following code (taken from above where we sampled grammar rules) you might wonder what is the `RuleNode` thing actually doing?
 
