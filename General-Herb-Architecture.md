@@ -8,13 +8,17 @@ Here is a nice picture showing the synthesis process.
 
 As you can see from the picture above, there are a few parts that needed in the synthesis process. Namely:
 1. Grammar
-2. Examples
+2. Interpreter
 3. Iterator
-4. Interpreter
+4. Examples
+
+
 
 Each part will be discussed in detail how it is implemented in Herb, and small code examples will be provided. After reading through this tutorial you should have a basic general understanding of how _Herb_ works and have an overview of important Herb modules (e.g `HerbSearch`, `HerbCore`, `HerbSpecification`, `HerbBenchmarks`, `HerbCore`, etc.)
 
-# 1. Grammar
+Feel free to not read the entire text and just read the code if you do not have enough time.
+
+# 1. HerbGrammar
 First of, let's start with how do we define grammars in Herb. Grammars provide a set of rules that are used when creating programs. One could have an arithmetic expression grammar that allows addition, subtraction, multiplication, etc. Another example could be a grammar that allows bit manipulation operations (e.g., shift left, shift right, etc.), string operations (e.g. concat, replace, findindex, etc.).
 
 Ideally, it should be possible to define _any_ grammar in Herb.
@@ -194,17 +198,224 @@ You should also always check that the operator precedence that Julia uses matche
 What I usually do is to _sample_ from the grammar many expressions and check by looking at them to see if they are parsed properly.
 
 
-Looking at the code above, you might wonder what is the `RuleNode` thing actually doing and why does it print weird stuff in the terminal 
-E.g.
-```sh
-Rulenode program: 1{3,10{7{2{3}8{2{4}2{5}}}6}} # <- what is this?
-Program: begin
-    x = 1
-    customfunction(1 + 2 * 3, x)
+
+
+
+<details>
+<summary> Bonus question about grammars</summary>
+<br>
+
+Are you up for a challenge? Well, since you opened the dropdown I assume you are :wink: 
+
+Below is an incorrect grammar defintion taken from some code written in Herb some time ago (it is stlightly simplified).
+
+Try to find the spot the bug :lady_beetle:. Good luck :+1: 
+
+You can check the hints below if you get stuck.
+```jl
+grammar_string = @cfgrammar begin
+    Start = (state = Init; Sequence; Return)
+    Init = initState(_arg_1)
+    Return = getString(state)
+
+    Sequence = Operation 
+    Sequence = Operation; Sequence
+    Operation = Transformation 
+    Operation = ControlStatement
+
+    Transformation = moveRight(state) | moveLeft(state) | makeUppercase(state) | makeLowercase(state) | drop(state)
+    ControlStatement = (Condition ? Sequence : Sequence) | (while Condition; Sequence; end)
+
+    Condition = atEnd(state) | notAtEnd(state) 
+end
 ```
-The short answer to what a rulenode is that is provides the derivation tree (AST tree) of a program in the grammar. Each number represents the ruleindex used. But we are going to dive deeper into the topic of `RuleNode`s in the next section
 
-## RuleNode
-todo..
+<details>
+<summary>Hint 1</summary>
+<br>
+Try to paste the grammar definition in a Julia REPL. Do you notice anything unusual?
+</details>
 
 
+<details>
+<summary>Hint 2</summary>
+<br>
+Look at this grammar rule `Sequence = Operation; Sequence` and try to find it in the outptut.
+</details>
+
+
+<details>
+<summary>Solution</summary>
+<br>
+The expression `Operation; Sequence` is not parsed as we want by Julia. Checking the output we can see that there are two idential rules.
+
+```jl
+1: Start = begin
+    state = Init
+    Sequence
+    Return
+end
+2: Init = initState(_arg_1)
+3: Return = getString(state)
+4: Sequence = Operation
+5: Sequence = Operation  # is the same as the one on top
+6: Operation = Transformation
+// other rules
+13: ControlStatement = if Condition
+    Sequence
+else
+    Sequence
+end
+```
+
+Adding paranthesis around `Operation; Sequence` fixes the issue. Thus,  `Sequence = (Operation; Sequence)` this is the correct way of writing the grammar. You can check by changing the grammar and looking at the output of the REPL.
+
+Also if you ask julia to parse `Sequence; Operation` vs `(Sequence; Operation)` you will notice different results:
+```sh
+julia> Meta.parse("Operation; Sequence")
+:($(Expr(:toplevel, :Operation, :Sequence))) # <- I have no idea what :toplevel means but it is not what we want most probably
+
+julia> Meta.parse("(Operation; Sequence)")
+quote                    # this output looks good. It has one operation followed by another operation.
+    Operation
+    #= none:1 =# 
+    Sequence
+end
+```
+`Meta.parse` is a function is Julia that allows you to see how a raw string is parsed as an expression. 
+
+Meta-programming is hard in general. Hopefully you will be able to easily debug this kindof issues that you might encounter from now on.
+
+</details>
+
+
+
+</details>
+
+## Summmary
+
+We have seen how to define grammars in Herb by use of the `@csgrammar` macro. The general syntax for a rule is `RuleName -> some_julia_expr`.
+The `RuleName` does not neccesarily need to start with a capital case, it can be any identifier like expression (e.g. `rule1`, `rule_with_underscore`, etc). However, it is nice to keep the convention that non-terminal rules start with capital rule (e.g. `Number`, `Start`) and terminal rules start with a lower case letter (e.g. `x`).
+
+The `HerbGrammar` package also allows for the creation of _constraints_ that can be enforced in the grammar. I am not knowledgable enough to talk about them. I will leave to other contributors to better explain this concepts. 
+
+## 2. HerbCore
+
+Looking at the following code (taken from above where we sampled grammar rules) you might wonder what is the `RuleNode` thing actually doing?
+
+```julia
+for _ in 1:10
+    rulenode_program = rand(RuleNode, complex_grammar, :StartExpression)
+    # print program tree
+    println("Rulenode program: ", rulenode_program)
+    # convert prorgam tree to an expression
+    expression_program = rulenode2expr(rulenode_program, complex_grammar)
+    println("Program: ",  expression_program)
+    # WARNING: some programs will loop forever and you may need to stop julia
+    # println("Eval program: ", eval(expression)) 
+end
+```
+
+> The short answer to what a rulenode is that is provides the derivation tree (AST tree) of a program in the grammar. The value at each node of the tree is given by the rule index that corresponds to the grammar.
+
+This definition might be difficult to visualize,  that is why we are going to look at some simple examples of how this work.
+
+## Arithmetic grammar example
+
+We are going to return to our simple `arithmetic_grammar` that we have already seen before.
+
+```jl
+grammar_arithmetic = @csgrammar begin
+    Number =  1 | 2 | 3 # constant can be 1 or 2 or 3
+    Number = x
+    Number = Number + Number
+    Number = Number - Number
+    Number = Number * Number
+end
+```
+
+How would we represent the expression `1 + 2 * 3` that is taken from this grammar? 
+We can visualize this expression as an AST Tree like so:
+```
+    +
+  /  \ 
+ 1    *
+     / \
+    2   3
+```
+We can relate this tree to the derivation rules that the grammar has as shown below:
+![image](https://github.com/Herb-AI/HerbSearch.jl/assets/35890341/b2331286-576f-426d-ae6d-d8ab9d7279c5)
+
+On the left hand side you can see that grammar rules and their corresponding indices. On the right hand side you can see the corresponding expression tree where next to each node the rule index is shown.
+
+Thus, a `RulNode` is just the derivation tree of a program from the grammar. We can now check the defintion of the `RuleNode` in Herb.
+Again, using typing `?` in the REPL and then `RuleNode` will show us useful information.
+```sh
+help?> RuleNode
+  RuleNode <: AbstractRuleNode
+
+  A RuleNode represents a node in an expression tree. Each node corresponds to a certain rule in the AbstractGrammar. A RuleNode consists of:
+
+    •  ind: The index of the rule in the AbstractGrammar which this node is representing.
+
+    •  _val: Field for storing immediately evaluated values  <- you can diregard this field, it is not used that often
+
+    •  children: The children of this node in the expression tree
+// other text
+```
+
+The `RuleNode` is defined in `HerbCore` in the `rulenode.jl` [file](https://github.com/Herb-AI/HerbCore.jl/blob/master/src/rulenode.jl)
+The definition is as follows:
+```jl
+mutable struct RuleNode <: AbstractRuleNode
+    ind::Int # index in grammar
+    _val::Any  #value of _() evals
+    children::Vector{AbstractRuleNode}
+end
+``` 
+Ignoring the `_val` field, this definition should make sense and be inline with what we have seen above.
+
+## Manipulating rulenodes
+
+One can convert a rulenode to a nice expression using the `rulenode2expr` function.
+Let's create the rulenode for the expression `1 + 2 * 3` and print it.
+
+```julia
+julia> grammar_arithmetic = @csgrammar begin
+           Number =  1 | 2 | 3 # constant can be 1 or 2 or 3
+           Number = x
+           Number = Number + Number
+           Number = Number - Number
+           Number = Number * Number
+       end
+1: Number = 1
+2: Number = 2
+3: Number = 3
+4: Number = x
+5: Number = Number + Number
+6: Number = Number - Number
+7: Number = Number * Number
+julia> rulenode = RuleNode(5,
+           [   RuleNode(1),
+               RuleNode(7, [RuleNode(2), RuleNode(3)])
+           ])  # create the rulenode with indices as shown in the image above
+5{1,7{2,3}}
+julia> rulenode2expr(rulenode,  grammar_arithmetic) # show the expression corresponding to the rulenode
+:(1 + 2 * 3)  # nice it works
+```
+
+Since rulenodes are just trees, one can manipulate them as any other tree like datastructure. One can modify the the children or grammar index directly since the struct definition is _mutable_. However, it is important to keep in mind that rulenodes are very tightly defined to a grammar. A `RuleNode` without a grammar does not do much on it's own.
+
+Let's try to directly change a rulenode
+```julia
+julia> rulenode.ind = 9 # set the root value to use the rule index 9 (But there is no rule index 9 in the grammar)
+9
+julia> rulenode2expr(rulenode,  grammar_arithmetic) # let's try to print the new rulenode 
+ERROR: BoundsError: attempt to access 7-element Vector{Any} at index [9] # <- Ups error..
+Stacktrace:
+ [1] getindex
+   @ ./essentials.jl:13 [inlined]
+ [2] rulenode2expr(rulenode::RuleNode, grammar::ContextSensitiveGrammar)
+   @ HerbGrammar ~/.julia/dev/HerbGrammar/src/rulenode_operators.jl:181
+```
+ As you can see, there is a _hidden dependency_ between rulenodes and grammars. The indices of the rulenode should correspond to valid grammar indices and the number of children for a rule should correspond to the number of children that rule has in the grammar.
