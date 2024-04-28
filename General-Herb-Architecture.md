@@ -375,7 +375,7 @@ end
 ``` 
 Ignoring the `_val` field, this definition should make sense and be inline with what we have seen above.
 
-## Manipulating rulenodes
+## Manipulating rulenodes directly
 
 One can convert a rulenode to a nice expression using the `rulenode2expr` function.
 Let's create the rulenode for the expression `1 + 2 * 3` and print it.
@@ -419,3 +419,88 @@ Stacktrace:
    @ HerbGrammar ~/.julia/dev/HerbGrammar/src/rulenode_operators.jl:181
 ```
  As you can see, there is a _hidden dependency_ between rulenodes and grammars. The indices of the rulenode should correspond to valid grammar indices and the number of children for a rule should correspond to the number of children that rule has in the grammar.
+
+## Useful rulenode functions
+I will not cover all the available functions in HerbCore. You can check the full documentation [here](https://herb-ai.github.io/Herb.jl/dev/HerbCore/).
+ - `depth(rulenode)`                                 - gets the depth of the tree of the rulenode
+ - `Base.length(rulenode`) or just `length(rulenode) - gets the number of nodes in the rulenode
+ - `rulenode2expr(rulenode,grammar`)                 - converts a rulenode to a grammar
+
+
+# 3. Iterators 
+Almost any programming language supports iterators. Julia supports the iterator pattern but in a bit of a different way because it `Julia` does have OOP. In `Java` there is an _interface_ `Iterator` that each class (e.g. Vector, List, Map, etc.) implements.
+
+In Julia an iterator is a type that implements two methods:
+- `Base.iterator(iterator::MyIterator)`
+- `Base.iteartor(iteartor::MyIterator,state::MyIteratorState`)
+Each of these functions might return `nothing` if the iterator is done iterating or it might return a tuple of the actual value that is being iterated (e.g. a number) and the state of the iterator. 
+This definition might not make sense at first but I promise it will make sense when we look at how for loops are _actually_ implemented in Julia.
+
+Consider a simple julia for loop:
+```jl
+for value in iterator
+   println(value)
+end
+```
+
+This is translated to:
+```jl
+# iterator is any type that can be iterated (list,dict,etc)
+it = iterate(iterator) # same as Base.iterate(itearator)
+while it !== nothing   # as long as the iterator is not done
+    value, state = it      # get the value and the state
+    # do something with the value of the iterator
+    println(value) 
+    it = iterate(iterator, state)  # runs the iterator with the new state
+end 
+```
+
+What Julia is doing here is that it passes the iterator _state_ to subsequent `Base.iterate` calls after each for loop iteration. This pattern turns out to be very powerful because the search algorithms can be implemented using iterators. This is also memory efficient because we do not generate all programs at one but generate them one by one. 
+
+Thus, the search algorithms (e.g BFS,DFS, etc.) just provide an order in which they _enumerate_ the search space. 
+
+## Build own search algorithm
+Let's try to create a new search algorithm in Herb from scratch. We will need three ingredients:
+1. A new iterator type. Let's call it `NiceCustomIterator` for now.
+2. A state that the iterator has for each iteration
+3. Implement `Base.iterate(iter::NiceCustomIterator)` and implement `Base.iterate(iter::NiceCustomIterator, state)`
+
+We are going to implement an iterator that is quite funny. It will be generate random programs for a given amount of time (e.g. 2 seconds) and then just enumerate programs using the BFS iterator for some other given time (e.g. 3 seconds). After that it will start generating random programs and the process will repeat. When using BFS the enumeration will _resume_ from the previous saved state of the BFS iterator. 
+
+This is a dummy iterator with no real life applications and it is probably not usefull at all in general. But we will still try go implement it as an exercise
+
+We will tackle each point one by one.
+
+But before we start coding, let's creaste a new folder in `HerbSearch` and call it `ouriterator`. Inside that folder let's create a julia file `nicecustom_iterator.jl` where we are going to put our code. 
+
+1. First, we need to think about what to store in the iterator. We need to store a grammar in order to sample random programs and we also need the two confugurable timeouts : one for running the random search and one for running the bfs iterator.
+Our definition looks like this for now.
+
+```jl
+struct NiceCustomIterator
+    grammar::AbstractGrammar
+    timer_run_random::Float64
+    timer_run_bfs::Float64
+end
+```
+
+2. Secondly, we need to know the state of the iterator. We need to keep track of the both running timers to ensure that we switch from random to bfs and viceversa at the right time. A simple way to do this would be to store the `start_time_random` of the random iterator and then in the `iterate` function check if the current_time is bigger than the `starting time + timer_run_random`. We can do the same for bfs using a field `start_time_bfs`. It would also be helfpful to know which timer should we check (random or bfs). For that a boolean `is_running_random` can be used.
+
+The definition we have so far looks like this:
+```jl
+struct NiceCustomIteratorState
+    start_time_random::Float64
+    start_time_bfs::Float64
+    is_running_random::Bool # true if we are currently running random search. false if we run BFS
+end
+```
+
+3. Now we need to implement `Base.iterate(iterator)`. This function does not take the state as a parameter because is only ran once. We need to return the new program and also new state.
+
+To simplify things, we will make our algorithm always start randomly.
+```jl
+function Base.iterate(iterator::NiceCustomIterator) 
+    random_program = rand(RuleNode, iterator.grammar)
+    return random_program, nothing
+end
+```
