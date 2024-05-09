@@ -21,7 +21,9 @@ Otherwise follow the instructions on https://julialang.org/downloads/
 
 ### Install 
 
-First of all, let's install Java SDK 8 on `WSL`. Open `WSL`(Windows Subsystem for Linux) and run 
+First of all, let's install Java SDK 8 on `WSL`.
+
+Open `WSL`(Windows Subsystem for Linux) and run 
 `sudo apt-get update; sudo apt-get install openjdk-8-jdk` to install Java `8`.
 
 You can check that the install worked by running `java -version` in a `WSL`. It should output `1.8.0` as a version.
