@@ -52,6 +52,9 @@ if Sys.iswindows()
   pyimport("minerl")
 end
 ```
+Alternatively, just paste the code into the REPL.
+
+This will install the `minerl` in a new `Conda` environment that will be created under `C:\Users\Timur\.julia\conda\3\x86_64`
 
 </details>
 
