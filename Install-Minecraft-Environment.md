@@ -93,9 +93,13 @@ Open `C:\Users\<your_username>\.julia\conda\3\x86_64\lib\site-packages\minerl\ut
 On line `52` and replace `sys.executable` with `C:\\Users\\<your_username>\\.julia\\conda\\3\\x86_64\\python.exe`
 
 as shown below: 
+## Before change
+![image](https://github.com/Herb-AI/HerbSearch.jl/assets/35890341/56ac03ea-a006-46f0-9d1c-085828f885f8)
+
+## After change
 ![image](https://github.com/Herb-AI/HerbSearch.jl/assets/35890341/df310773-f26a-4fe4-86ac-b232b5029c1f)
 
-After this change, save the file, restart the Julia REPL and kill the `Java` process that was spawned that is running in background (you might hear some nice minecraft music).
+After this change, save the `process_watcher.jl` file, restart the Julia REPL and kill the `Java` process that was spawned that is running in background (you might hear some nice minecraft music).
 
 After running, it again, the `start_env()` function should work. If that works, you can call `run()` which will show you random minecraft moves :) Enjoy!
 
