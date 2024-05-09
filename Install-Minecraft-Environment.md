@@ -35,7 +35,23 @@ After Julia is installed, open the REPL by running `julia` from cmd or _PowerShe
 Alternatively, you can use `using Pkg; Pkg.add("PyCall")` in the normal REPL.
 3. Hopefully the installation worked :)
 
+### MineRL
+Open a new file and save the following code to install `minerl`
+```jl
+using Pkg 
+using PyCall
 
+if Sys.iswindows()
+  Pkg.add("Conda")
+  using Conda 
+
+  # setting conda + pip interopability
+  Conda.pip_interop(true)
+  Conda.pip("install","git+https://github.com/minerllabs/minerl")
+
+  pyimport("minerl")
+end
+```
 
 </details>
 
