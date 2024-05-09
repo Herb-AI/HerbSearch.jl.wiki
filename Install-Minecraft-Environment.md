@@ -33,7 +33,9 @@ After Julia is installed, open the REPL by running `julia` from cmd or _PowerShe
 1. type `]` to enter the package manager mode. 
 2. `add PyCall` (Case sensitive) to install the _PyCall_ julia package that will enable interopability between Julia and Python.
 Alternatively, you can use `using Pkg; Pkg.add("PyCall")` in the normal REPL.
-3.    
+3. Hopefully the installation worked :)
+
+
 
 </details>
 
