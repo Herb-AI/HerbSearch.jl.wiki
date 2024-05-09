@@ -54,7 +54,54 @@ end
 ```
 Alternatively, just paste the code into the REPL.
 
-This will install the `minerl` in a new `Conda` environment that will be created under `C:\Users\Timur\.julia\conda\3\x86_64`
+This will install the `minerl` in a new `Conda` environment that will be created under `C:\Users\<your_username>\.julia\conda\3\x86_64`.
+
+Create a new `minecraft_test.jl` code and put the following code.
+```jl
+using PyCall
+pyimport("minerl")
+gym = pyimport("gym")
+env = gym.make("MineRLBasaltFindCave-v0")
+
+function start_env()
+  env.reset()
+  printstyled("Environment created\n",color=:green)
+end
+
+function run()
+  done = false
+  while !done
+    # Take a random action
+    action = env.action_space.sample()
+    action["ESC"] = 0
+    action["inventory"] = 0
+    obs, reward, done, _ = env.step(action)
+    println("reward: $reward")
+    sleep(0.2)
+    env.render()
+  end
+  env.close()
+end
+```
+After running it in the `REPL` you can call the `start_env()` function in the `REPL`.
+
+This will however, crash with some error about `subprocess_call("...\julia.exe","-m", ...)`. The reason for this is that `Julia` is spawning a python process that is using the `sys.executable` function to access the python path. However, when Python is spawned by `Julia`, `sys.executable` points to `julia.exe` instead of `python.exe`.
+
+To fix this, we have to change the code in the `process_watcher.py` to use the `python.exe` from the conda environment.
+Open `C:\Users\<your_username>\.julia\conda\3\x86_64\lib\site-packages\minerl\utils\process_watcher.py` in VsCode.
+
+On line `52` and replace `sys.executable` with `C:\\Users\\<your_username>\\.julia\\conda\\3\\x86_64\\python.exe`
+
+as shown below: 
+![image](https://github.com/Herb-AI/HerbSearch.jl/assets/35890341/df310773-f26a-4fe4-86ac-b232b5029c1f)
+
+After this change, save the file, restart the Julia REPL and kill the `Java` process that was spawned that is running in background (you might hear some nice minecraft music).
+
+After running, it again, the `start_env()` function should work. If that works, you can call `run()` which will show you random minecraft moves :) Enjoy!
+
+
+
+
 
 </details>
 
