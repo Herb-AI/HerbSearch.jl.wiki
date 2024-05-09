@@ -30,9 +30,18 @@ If it does show `1.8` it means that you already have java installed on your syst
 If the output 
 Most likely you already have java installed on your system with a newer version. You can check the installed java version by running `java -version` in cmd. 
 
+## Install Julia
+
+### Install
+Visual Studio Code has a built in extension that downloads Julia. This can be found by clikcing on View -> Extensions -> typing "Julia" in the search field
+
+Otherwise follow the instructions on https://julialang.org/downloads/
 </details>
 
-
+### Pycall
+After Julia is installed, in the Julia REPL (in Powershell run: "julia") run: "] add PyCall" (CASE SENSITIVE) or alternatively run ' Pkg.add("PyCall") '
+Note: ' ] ' in Julia enters you into package manager mode
+Note: Make sure you are in " ...\.julia\dev" <- Dont know if this is required 
 
 
 <details open>
