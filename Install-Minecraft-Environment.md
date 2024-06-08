@@ -6,7 +6,7 @@ The installation process will be as follows:
 
 ## Install and Check Java SDK 8
 
-If you already have Java SDK 8, you only have to make sure it is in PATH and JAVA_HOME. You can check that by running `java -version` in cmd/bash/WSL. It should output `1.8.X_XXX` as a version. Also, make sure that the JAVA_HOME environment variable is set to that version of JDK.
+If you already have Java SDK 8, you only have to make sure it is in PATH. You can check that by running `java -version` in cmd/bash/WSL. It should output `1.8.X_XXX` as a version.
 
 For Linux and `WSL`(Windows Subsystem for Linux), simply run,
 `sudo apt-get update; sudo apt-get install openjdk-8-jdk` to install Java `8`.
@@ -14,7 +14,7 @@ For Linux and `WSL`(Windows Subsystem for Linux), simply run,
 For Windows, or as an alternative option in Linux, download the appropriate version from here:
 [Oracle JDK 8](https://www.oracle.com/nl/java/technologies/javase/javase8-archive-downloads.html)
 
-In the latter case, JAVA_HOME will be set automatically.
+Also, if you have the environment variable JAVA_HOME, make sure it is set to that same version of JDK.
 
 ## Using Windows natively
 
