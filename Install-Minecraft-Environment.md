@@ -13,6 +13,17 @@ Open `WSL`(Windows Subsystem for Linux) and run
 
 You can check that the install worked by running `java -version` in a `WSL`. It should output `1.8.0` as a version.
 
+One can also reuse an already installed JDK, by simply ordering JDK 8 with highest priority in PATH, and setting JAVA_HOME to that JDK.
+
+### Using Windows directly
+
+One may also set up the environment without WSL. The most important condition for MineRL is that the command `bash` is found.
+
+Given this, one can just set a Windows Bash installation in PATH. The simplest one is to use Git Bash since you most likely have it installed (assuming any user reading this wiki is setting up the environment, and cloning the repo :))
+
+To do this, simply add `C:\Program Files\Git\bin` to PATH.
+
+
 ## Install MineRL
 
 You can install MineRL by running the following script.
