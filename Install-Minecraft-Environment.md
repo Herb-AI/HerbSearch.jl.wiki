@@ -60,7 +60,7 @@ Make sure that you revert this change after installation, for security purposes:
 
 ## Testing the code
 
-You can test that it worked correctly by running `src/minecraft/getting_started_minerl.jl`.
+You can test that it worked correctly by running `src/minecraft/getting_started_minerl.jl` in the `frangel-with-minerl` or `probe-with-minerl` branches.
 
 Julia may crash while setting up the environment, with an error about `subprocess_call("...\julia.exe","-m", ...)`. This is because Julia is spawning a Python process using the `sys.executable` function to access the Python path. However, when Python is spawned by Julia, `sys.executable` points to `julia.exe` instead of `python.exe`.
 
